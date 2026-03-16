@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appointment AI Assistant</title>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+background:#f4f4f4;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+background:white;
+padding:25px;
+border-radius:10px;
+width:400px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+input{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+width:100%;
+padding:10px;
+border:none;
+background:#007bff;
+color:white;
+font-size:16px;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:disabled{
+background:gray;
+}
+
+#loading{
+display:none;
+margin-top:10px;
+}
+
+#response{
+margin-top:15px;
+background:#eef;
+padding:10px;
+border-radius:5px;
+}
+
+#error{
+color:red;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>AI Appointment Assistant</h2>
+
+<form id="aiForm">
+<input 
+type="text" 
+id="userInput" 
+placeholder="Ask something (e.g. Book appointment)" 
+required
+>
+
+<button id="submitBtn" type="submit">
+Ask AI
+</button>
+</form>
+
+<div id="loading">Loading...</div>
+
+<div id="response"></div>
+
+<div id="error"></div>
+
+</div>
+
+<script>
+
+const form = document.getElementById("aiForm");
+const input = document.getElementById("userInput");
+const responseBox = document.getElementById("response");
+const errorBox = document.getElementById("error");
+const loading = document.getElementById("loading");
+const button = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+responseBox.innerHTML="";
+errorBox.innerHTML="";
+loading.style.display="block";
+button.disabled=true;
+
+try{
+
+const res = await fetch("http://localhost:3000/ai",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+message:input.value
+})
+});
+
+if(!res.ok){
+throw new Error("API request failed");
+}
+
+const data = await res.json();
+
+responseBox.innerHTML = "<strong>AI Response:</strong><br>"+data.reply;
+
+}catch(err){
+
+errorBox.innerText="Something went wrong. Please try again.";
+
+}
+
+loading.style.display="none";
+button.disabled=false;
+
+});
+
+</script>
+
+</body>
+</html>
